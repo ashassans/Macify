@@ -1,0 +1,10 @@
+{
+  "description": "A modular macOS-inspired Dock, menu bar and Spotlight for GNOME Shell 48.",
+  "name": "Macify",
+  "settings-schema": "org.gnome.shell.extensions.macify",
+  "shell-version": [
+    "48"
+  ],
+  "uuid": "macify@hassan",
+  "version": 11
+}

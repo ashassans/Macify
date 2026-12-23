@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.macify" path="/org/gnome/shell/extensions/macify/">
+    <key name="preset" type="s">
+      <default>'tahoe'</default>
+      <summary>Active preset</summary>
+    </key>
+    <key name="enable-dock" type="b"><default>true</default><summary>Enable Dock</summary></key>
+    <key name="enable-topbar" type="b"><default>true</default><summary>Enable TopBar customization</summary></key>
+    <key name="enable-spotlight" type="b"><default>true</default><summary>Enable Spotlight</summary></key>
+
+    <key name="dock-position" type="s"><default>'bottom'</default><summary>Dock position: bottom, left or right</summary></key>
+    <key name="dock-autohide" type="s"><default>'intellihide'</default><summary>Dock visibility: always, autohide or intellihide</summary></key>
+    <key name="dock-icon-size" type="i"><default>48</default><range min="32" max="72"/><summary>Dock icon size</summary></key>
+    <key name="dock-magnification" type="i"><default>150</default><range min="100" max="180"/><summary>Dock magnification percentage</summary></key>
+    <key name="dock-opacity" type="i"><default>55</default><range min="0" max="100"/><summary>Dock background opacity percentage</summary></key>
+    <key name="dock-radius" type="i"><default>20</default><range min="0" max="40"/><summary>Dock corner radius</summary></key>
+    <key name="dock-margin" type="i"><default>10</default><range min="0" max="32"/><summary>Dock screen margin</summary></key>
+    <key name="dock-padding" type="i"><default>8</default><range min="0" max="24"/><summary>Dock padding around icons in pixels</summary></key>
+    <key name="dock-spacing" type="i"><default>2</default><range min="0" max="20"/><summary>Extra spacing between Dock items in pixels</summary></key>
+    <key name="show-trash" type="b"><default>true</default><summary>Show Trash in Dock</summary></key>
+    <key name="show-downloads" type="b"><default>true</default><summary>Show Downloads in Dock</summary></key>
+    <key name="show-apps-button" type="b"><default>true</default><summary>Show app grid button in Dock</summary></key>
+
+    <key name="topbar-opacity" type="i"><default>35</default><range min="0" max="100"/><summary>TopBar background opacity percentage</summary></key>
+    <key name="topbar-height" type="i"><default>30</default><range min="28" max="32"/><summary>TopBar height</summary></key>
+    <key name="topbar-floating" type="b"><default>false</default><summary>Float the TopBar with margins and rounded corners</summary></key>
+    <key name="hide-activities" type="b"><default>true</default><summary>Hide Activities label</summary></key>
+    <key name="show-logo-menu" type="b"><default>true</default><summary>Show logo menu</summary></key>
+    <key name="show-app-name" type="b"><default>true</default><summary>Show active app name</summary></key>
+    <key name="clock-on-right" type="b"><default>true</default><summary>Move clock to the right</summary></key>
+    <key name="clock-format" type="s"><default>'%a %b %-d  %-I:%M %p'</default><summary>Clock format</summary></key>
+    <key name="battery-percentage" type="b"><default>true</default><summary>Show battery percentage</summary></key>
+    <key name="show-modern-status-icons" type="b"><default>true</default><summary>Show Macify modern status icons on the right</summary></key>
+    <key name="hide-original-indicators" type="b"><default>true</default><summary>Hide original GNOME/extension status indicators (restored when off or Macify disabled)</summary></key>
+    <key name="enable-control-center" type="b"><default>true</default><summary>Enable Macify Control Center</summary></key>
+    <key name="enable-clipboard" type="b"><default>true</default><summary>Enable built-in text-only clipboard history</summary></key>
+    <key name="clipboard-history-limit" type="i"><default>50</default><range min="10" max="200"/><summary>Maximum unpinned clipboard history items</summary></key>
+    <key name="clipboard-paused" type="b"><default>false</default><summary>Pause clipboard recording</summary></key>
+    <key name="clipboard-clear-request" type="i"><default>0</default><summary>Internal: bumped by preferences to clear clipboard history</summary></key>
+
+    <key name="spotlight-shortcut" type="as">
+      <default><![CDATA[['<Super>space']]]></default>
+      <summary>Spotlight shortcut</summary>
+    </key>
+    <key name="spotlight-width" type="i"><default>680</default><range min="480" max="900"/><summary>Spotlight width</summary></key>
+
+    <key name="blur-radius" type="i"><default>36</default><range min="0" max="80"/><summary>Background blur radius</summary></key>
+    <key name="animation-speed" type="i"><default>100</default><range min="50" max="200"/><summary>Animation speed percentage</summary></key>
+    <key name="window-buttons-left" type="b"><default>true</default><summary>Move window buttons to the left</summary></key>
+    <key name="hot-corner" type="b"><default>false</default><summary>Open overview from the top-left hot corner</summary></key>
+    <key name="dark-mode" type="s"><default>'system'</default><summary>Color scheme: system, light or dark</summary></key>
+    <key name="accent-color" type="s"><default>'blue'</default><summary>GNOME accent color</summary></key>
+
+    <!-- Internal backups, restored when the extension is disabled. -->
+    <key name="original-button-layout" type="s"><default>''</default><summary>Internal backup</summary></key>
+    <key name="original-battery-percentage" type="s"><default>''</default><summary>Internal backup</summary></key>
+    <key name="original-color-scheme" type="s"><default>''</default><summary>Internal backup</summary></key>
+    <key name="original-accent-color" type="s"><default>''</default><summary>Internal backup</summary></key>
+  </schema>
+</schemalist>

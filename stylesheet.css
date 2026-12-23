@@ -1,0 +1,661 @@
+/* Macify shell theme */
+
+.macify-dock-content {
+    padding: 8px;
+    spacing: 2px;
+}
+
+.macify-dock-item {
+    padding: 2px 3px 0 3px;
+    border-radius: 14px;
+    background-color: transparent;
+}
+
+/* Like the macOS Dock, magnification and the tooltip show hover;
+   there is no pill background behind the icon. */
+.macify-dock-item:hover {
+    background-color: transparent;
+}
+
+.macify-dock-item:focus {
+    background-color: rgba(255, 255, 255, 0.10);
+}
+
+.macify-dock-item:active {
+    background-color: transparent;
+}
+
+.macify-dock-item-box {
+    spacing: 2px;
+}
+
+/* The Dock background is nearly invisible at low opacity, so the dot
+   and separator are light with a soft dark shadow — readable on both
+   dark and light wallpapers. */
+.macify-dock-dot {
+    border-radius: 99px;
+    background-color: rgba(225, 230, 240, 0.92);
+    box-shadow: 0 0 3px rgba(0, 0, 0, 0.55);
+}
+
+.macify-dock-separator {
+    background-color: rgba(205, 212, 224, 0.55);
+    box-shadow: 0 0 2px rgba(0, 0, 0, 0.35);
+}
+
+.macify-dock-edge {
+    background-color: transparent;
+}
+
+.macify-tooltip {
+    padding: 4px 9px;
+    border-radius: 6px;
+    border: none;
+    background-color: rgba(38, 40, 50, 0.84);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 500;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.30);
+}
+
+.macify-menu {
+    border-radius: 12px;
+}
+
+/* TopBar */
+
+#panel.macify-panel {
+    color: #ffffff;
+    font-size: 13px;
+    box-shadow: none;
+}
+
+#panel.macify-panel .panel-button {
+    border: none;
+    color: #ffffff;
+    -natural-hpadding: 7px;
+    -minimum-hpadding: 4px;
+    border-radius: 6px;
+}
+
+#panel.macify-panel .system-status-icon {
+    icon-size: 16px;
+    padding: 0 1px;
+}
+
+/* Left menu-bar labels sit closer together, like macOS. */
+#panel.macify-panel .macify-menu-button {
+    -natural-hpadding: 7px;
+    -minimum-hpadding: 4px;
+}
+
+.macify-menu-label {
+    font-size: 13px;
+    font-weight: 500;
+    padding: 0 1px;
+}
+
+.macify-clock-label {
+    font-size: 13px;
+    font-weight: 500;
+}
+
+#panel.macify-panel .panel-button:hover,
+#panel.macify-panel .panel-button:focus,
+#panel.macify-panel .panel-button:active,
+#panel.macify-panel .panel-button:checked {
+    background-color: rgba(255, 255, 255, 0.16);
+    box-shadow: none;
+}
+
+#panel.macify-panel.macify-panel-light {
+    color: #20242e;
+}
+
+#panel.macify-panel.macify-panel-light .panel-button {
+    color: #20242e;
+}
+
+#panel.macify-panel.macify-panel-light .panel-button:hover,
+#panel.macify-panel.macify-panel-light .panel-button:focus,
+#panel.macify-panel.macify-panel-light .panel-button:active,
+#panel.macify-panel.macify-panel-light .panel-button:checked {
+    background-color: rgba(30, 35, 55, 0.10);
+}
+
+.macify-logo-icon {
+    icon-size: 16px;
+}
+
+.macify-app-name {
+    font-size: 13px;
+    font-weight: 700;
+    padding: 0 2px;
+}
+
+/* Spotlight */
+
+.macify-spotlight-dim {
+    background-color: rgba(8, 10, 16, 0.18);
+}
+
+.macify-spotlight-content {
+    padding: 10px;
+    spacing: 6px;
+}
+
+.macify-spotlight-search-row {
+    spacing: 10px;
+    padding: 8px 12px;
+}
+
+.macify-spotlight-search-icon {
+    icon-size: 24px;
+    color: rgba(255, 255, 255, 0.78);
+}
+
+.macify-spotlight-entry {
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+    color: #ffffff;
+    font-size: 24px;
+    font-weight: 400;
+    caret-color: #ffffff;
+    selection-background-color: rgba(80, 145, 255, 0.55);
+}
+
+.macify-spotlight-entry:focus {
+    border: none;
+    box-shadow: none;
+}
+
+.macify-spotlight-entry StLabel.hint-text {
+    color: rgba(255, 255, 255, 0.58);
+}
+
+.macify-spotlight-results {
+    spacing: 2px;
+}
+
+.macify-spotlight-result {
+    padding: 7px 10px;
+    border-radius: 14px;
+    background-color: transparent;
+    text-align: left;
+}
+
+.macify-spotlight-result-row {
+    spacing: 12px;
+}
+
+.macify-spotlight-result-title {
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.macify-spotlight-result-subtitle {
+    color: rgba(255, 255, 255, 0.66);
+    font-size: 12px;
+}
+
+.macify-spotlight-selected {
+    background-color: rgba(70, 135, 255, 0.72);
+}
+
+.macify-spotlight-selected .macify-spotlight-result-subtitle {
+    color: rgba(255, 255, 255, 0.88);
+}
+
+.macify-spotlight-empty {
+    padding: 16px;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 15px;
+    text-align: center;
+}
+
+/* Light Spotlight */
+
+.macify-light .macify-spotlight-search-icon {
+    color: rgba(32, 36, 46, 0.72);
+}
+
+.macify-light .macify-spotlight-entry {
+    color: #20242e;
+    caret-color: #20242e;
+}
+
+.macify-light .macify-spotlight-entry StLabel.hint-text {
+    color: rgba(32, 36, 46, 0.52);
+}
+
+.macify-light .macify-spotlight-result-title {
+    color: #20242e;
+}
+
+.macify-light .macify-spotlight-result-subtitle,
+.macify-light .macify-spotlight-empty {
+    color: rgba(32, 36, 46, 0.64);
+}
+
+.macify-light .macify-spotlight-selected .macify-spotlight-result-title,
+.macify-light .macify-spotlight-selected .macify-spotlight-result-subtitle {
+    color: #ffffff;
+}
+
+/* The clock already has its own inner pill (.clock); highlighting the
+   whole button as well produced two overlapping white backgrounds. */
+#panel.macify-panel .panel-button.clock-display:hover,
+#panel.macify-panel .panel-button.clock-display:focus,
+#panel.macify-panel .panel-button.clock-display:active,
+#panel.macify-panel .panel-button.clock-display:checked {
+    background-color: transparent;
+    box-shadow: none;
+}
+
+#panel.macify-panel .panel-button.clock-display .clock {
+    border: none;
+    border-radius: 99px;
+    padding: 2px 8px;
+    background-color: transparent;
+    box-shadow: none;
+}
+
+#panel.macify-panel .panel-button.clock-display:hover .clock,
+#panel.macify-panel .panel-button.clock-display:focus .clock,
+#panel.macify-panel .panel-button.clock-display:active .clock,
+#panel.macify-panel .panel-button.clock-display:checked .clock {
+    background-color: rgba(255, 255, 255, 0.16);
+    box-shadow: none;
+}
+
+#panel.macify-panel.macify-panel-light .panel-button.clock-display:hover .clock,
+#panel.macify-panel.macify-panel-light .panel-button.clock-display:focus .clock,
+#panel.macify-panel.macify-panel-light .panel-button.clock-display:active .clock,
+#panel.macify-panel.macify-panel-light .panel-button.clock-display:checked .clock {
+    background-color: rgba(30, 35, 55, 0.10);
+}
+
+/* Modern status icons (right side) */
+
+#panel.macify-panel .macify-status-button {
+    -natural-hpadding: 6px;
+    -minimum-hpadding: 4px;
+}
+
+.macify-status-icon {
+    icon-size: 16px;
+}
+
+.macify-battery-label {
+    font-size: 12px;
+    font-weight: 500;
+    padding-left: 3px;
+}
+
+/* Glass popovers: Control Center + Clipboard */
+
+.macify-glass-menu .popup-menu-content {
+    background-color: rgba(21, 22, 28, 0.985);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 18px;
+    padding: 8px;
+    color: #ffffff;
+    box-shadow: 0 18px 52px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.macify-glass-menu-light .popup-menu-content {
+    background-color: rgba(247, 248, 251, 0.985);
+    border: 1px solid rgba(30, 35, 55, 0.08);
+    color: #20242e;
+    box-shadow: 0 18px 52px rgba(30, 35, 55, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+.macify-cc-item,
+.macify-clip-item {
+    padding: 0;
+    background-color: transparent;
+}
+
+.macify-cc-item:hover,
+.macify-clip-item:hover {
+    background-color: transparent;
+}
+
+.macify-cc {
+    spacing: 10px;
+    padding: 6px;
+}
+
+.macify-cc-header {
+    padding: 2px 4px 0 4px;
+}
+
+.macify-cc-header-title {
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.macify-cc-grid {
+    spacing: 8px;
+}
+
+.macify-cc-row {
+    spacing: 8px;
+}
+
+.macify-cc-tile {
+    border-radius: 14px;
+    padding: 10px 12px;
+    background-color: rgba(255, 255, 255, 0.14);
+    color: inherit;
+    text-align: left;
+}
+
+.macify-glass-menu-light .macify-cc-tile {
+    background-color: rgba(30, 35, 55, 0.07);
+}
+
+.macify-cc-tile:hover {
+    background-color: rgba(255, 255, 255, 0.18);
+}
+
+.macify-glass-menu-light .macify-cc-tile:hover {
+    background-color: rgba(30, 35, 55, 0.12);
+}
+
+.macify-cc-tile-active {
+    background-color: rgba(38, 122, 255, 0.92);
+    color: #ffffff;
+}
+
+.macify-cc-tile-active:hover {
+    background-color: rgba(56, 138, 255, 0.95);
+}
+
+.macify-cc-tile-unavailable {
+    opacity: 0.58;
+}
+
+.macify-cc-tile-box {
+    spacing: 10px;
+}
+
+.macify-cc-tile-icon {
+    border-radius: 99px;
+    padding: 7px;
+    background-color: rgba(255, 255, 255, 0.18);
+}
+
+.macify-glass-menu-light .macify-cc-tile-icon {
+    background-color: rgba(30, 35, 55, 0.10);
+}
+
+.macify-cc-tile-active .macify-cc-tile-icon {
+    background-color: rgba(255, 255, 255, 0.24);
+}
+
+.macify-cc-tile-title {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.macify-cc-tile-state {
+    font-size: 11px;
+    opacity: 0.88;
+}
+
+.macify-cc-slider-box {
+    spacing: 4px;
+    border-radius: 14px;
+    padding: 10px 12px;
+    background-color: rgba(255, 255, 255, 0.14);
+}
+
+.macify-glass-menu-light .macify-cc-slider-box {
+    background-color: rgba(30, 35, 55, 0.07);
+}
+
+.macify-cc-slider-title {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.macify-cc-slider-row {
+    spacing: 10px;
+}
+
+.macify-cc-slider-row .slider {
+    -barlevel-height: 6px;
+    -barlevel-background-color: rgba(255, 255, 255, 0.24);
+    -barlevel-active-background-color: #ffffff;
+    -slider-handle-radius: 9px;
+}
+
+.macify-glass-menu-light .macify-cc-slider-row .slider {
+    -barlevel-background-color: rgba(30, 35, 55, 0.18);
+    -barlevel-active-background-color: rgba(38, 122, 255, 0.95);
+}
+
+.macify-cc-slider-icon-button {
+    border-radius: 99px;
+    padding: 5px;
+    background-color: transparent;
+}
+
+.macify-cc-slider-icon-button:hover {
+    background-color: rgba(255, 255, 255, 0.16);
+}
+
+.macify-cc-power-row {
+    border-radius: 14px;
+    padding: 10px 12px;
+    background-color: rgba(255, 255, 255, 0.14);
+    color: inherit;
+    text-align: left;
+}
+
+.macify-glass-menu-light .macify-cc-power-row {
+    background-color: rgba(30, 35, 55, 0.07);
+}
+
+.macify-cc-power-row:hover {
+    background-color: rgba(255, 255, 255, 0.16);
+}
+
+.macify-cc-chevron {
+    font-size: 18px;
+    opacity: 0.6;
+    padding-right: 2px;
+}
+
+.macify-cc-session {
+    spacing: 6px;
+}
+
+.macify-cc-session-button {
+    border-radius: 14px;
+    padding: 9px 2px;
+    background-color: rgba(255, 255, 255, 0.14);
+    color: inherit;
+}
+
+.macify-glass-menu-light .macify-cc-session-button {
+    background-color: rgba(30, 35, 55, 0.07);
+}
+
+.macify-cc-session-button:hover {
+    background-color: rgba(255, 255, 255, 0.16);
+}
+
+.macify-cc-session-box {
+    spacing: 4px;
+}
+
+.macify-cc-session-label {
+    font-size: 10px;
+    font-weight: 500;
+}
+
+.macify-cc-footer {
+    spacing: 8px;
+}
+
+.macify-cc-footer-button {
+    border-radius: 12px;
+    padding: 8px 10px;
+    background-color: rgba(255, 255, 255, 0.14);
+    color: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+}
+
+.macify-glass-menu-light .macify-cc-footer-button {
+    background-color: rgba(30, 35, 55, 0.07);
+}
+
+.macify-cc-footer-button:hover {
+    background-color: rgba(255, 255, 255, 0.16);
+}
+
+/* Clipboard popover */
+
+.macify-clip {
+    spacing: 10px;
+    padding: 6px;
+}
+
+.macify-clip-header {
+    spacing: 6px;
+    padding: 2px 4px 0 4px;
+}
+
+.macify-clip-header-button {
+    border-radius: 99px;
+    padding: 4px 11px;
+    background-color: rgba(255, 255, 255, 0.16);
+    color: inherit;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.macify-glass-menu-light .macify-clip-header-button {
+    background-color: rgba(30, 35, 55, 0.08);
+}
+
+.macify-clip-header-button:hover {
+    background-color: rgba(255, 255, 255, 0.18);
+}
+
+.macify-clip-paused {
+    background-color: rgba(255, 159, 10, 0.88);
+    color: #ffffff;
+}
+
+.macify-clip-search {
+    border-radius: 12px;
+    padding: 8px 12px;
+    background-color: rgba(255, 255, 255, 0.16);
+    border: none;
+    box-shadow: none;
+    color: inherit;
+    font-size: 13px;
+    caret-color: #ffffff;
+    selection-background-color: rgba(80, 145, 255, 0.55);
+}
+
+.macify-glass-menu-light .macify-clip-search {
+    background-color: rgba(30, 35, 55, 0.08);
+    caret-color: #20242e;
+}
+
+.macify-clip-search:focus {
+    border: none;
+    box-shadow: inset 0 0 0 2px rgba(80, 145, 255, 0.65);
+}
+
+.macify-clip-search StLabel.hint-text {
+    opacity: 0.68;
+}
+
+.macify-clip-scroll {
+    border-radius: 14px;
+}
+
+.macify-clip-list {
+    spacing: 4px;
+    padding-right: 4px;
+}
+
+.macify-clip-row {
+    spacing: 2px;
+    border-radius: 12px;
+    padding: 2px 4px;
+    background-color: rgba(255, 255, 255, 0.13);
+}
+
+.macify-glass-menu-light .macify-clip-row {
+    background-color: rgba(30, 35, 55, 0.05);
+}
+
+.macify-clip-row:hover {
+    background-color: rgba(255, 255, 255, 0.15);
+}
+
+.macify-glass-menu-light .macify-clip-row:hover {
+    background-color: rgba(30, 35, 55, 0.09);
+}
+
+.macify-clip-copy-button {
+    border-radius: 10px;
+    padding: 7px 8px;
+    background-color: transparent;
+    color: inherit;
+    text-align: left;
+}
+
+.macify-clip-copy-button:focus {
+    background-color: rgba(80, 145, 255, 0.35);
+}
+
+.macify-clip-text-box {
+    spacing: 2px;
+}
+
+.macify-clip-preview {
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.macify-clip-meta {
+    font-size: 11px;
+    opacity: 0.84;
+}
+
+.macify-clip-icon-button {
+    border-radius: 99px;
+    padding: 6px;
+    background-color: transparent;
+    color: inherit;
+    opacity: 0.75;
+}
+
+.macify-clip-icon-button:hover {
+    background-color: rgba(255, 255, 255, 0.16);
+    opacity: 1;
+}
+
+.macify-clip-empty {
+    padding: 28px 16px;
+    font-size: 13px;
+    opacity: 0.88;
+    text-align: center;
+}
+
+.macify-clip-footer {
+    font-size: 11px;
+    opacity: 0.86;
+    padding: 0 4px 2px 4px;
+}
