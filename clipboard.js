@@ -31,6 +31,9 @@ export class MacifyClipboard {
         this._saveSource = 0;
         this._selfSetText = null;
         this._searchText = '';
+        this._targetWindow = null;
+        this._pasteSource = 0;
+        this._virtualKeyboard = null;
 
         this._historyFile = Gio.File.new_for_path(GLib.build_filenamev([
             GLib.get_user_data_dir(), 'macify', 'clipboard-history.json',
@@ -41,6 +44,7 @@ export class MacifyClipboard {
         this.button.add_style_class_name('macify-status-button');
         this.button.add_child(this._icons.icon(() => 'clipboard'));
         this.button.menu.actor.add_style_class_name('macify-glass-menu');
+        this.button.menu.actor.add_style_class_name('macify-clip-menu');
         this._buildMenu();
         // Rebuild before opening so the list is never stale (and never
         // built after the menu has already opened empty).
@@ -49,6 +53,7 @@ export class MacifyClipboard {
             if ((type === Clutter.EventType.BUTTON_PRESS ||
                  type === Clutter.EventType.TOUCH_BEGIN) &&
                 !this.button.menu.isOpen) {
+                this._targetWindow = global.display.focus_window;
                 this._searchText = '';
                 if (this._searchEntry)
                     this._searchEntry.set_text('');
@@ -149,12 +154,10 @@ export class MacifyClipboard {
     }
 
     clearHistory() {
-        this._items = [];
-        try {
-            this._historyFile.delete(null);
-        } catch (_e) {
-            // File may not exist yet.
-        }
+        // Pinned items are favorites: Clear never removes them.
+        // Delete a pinned item with its own × button instead.
+        this._items = this._items.filter(item => item.pinned);
+        this._saveHistory();
         this._rebuildList();
     }
 
@@ -235,7 +238,7 @@ export class MacifyClipboard {
         });
         header.add_child(this._pauseButton);
         const clearButton = new St.Button({
-            label: 'Clear All',
+            label: 'Clear',
             style_class: 'macify-clip-header-button',
             reactive: true,
             track_hover: true,
@@ -284,7 +287,7 @@ export class MacifyClipboard {
         container.add_child(this._scroll);
 
         container.add_child(new St.Label({
-            text: 'Click an item to copy it · Text only, images are never saved',
+            text: 'Click an item to paste it · Pinned items stay · Text only',
             style_class: 'macify-clip-footer',
         }));
 
@@ -366,7 +369,7 @@ export class MacifyClipboard {
         pinButton.connect('clicked', () => {
             entry.pinned = !entry.pinned;
             this._trimHistory();
-            this._scheduleSave();
+            this._saveHistory();
             this._rebuildList();
         });
         row.add_child(pinButton);
@@ -398,15 +401,7 @@ export class MacifyClipboard {
             track_hover: true,
             can_focus: true,
         });
-        copyButton.connect('clicked', () => {
-            this._selfSetText = entry.text;
-            St.Clipboard.get_default().set_text(
-                St.ClipboardType.CLIPBOARD, entry.text);
-            // Move to top right away; the owner-changed capture that
-            // follows will dedupe against this same entry.
-            this._addText(entry.text);
-            this.button.menu.close();
-        });
+        copyButton.connect('clicked', () => this._pasteEntry(entry));
         row.add_child(copyButton);
 
         const deleteButton = new St.Button({
@@ -431,8 +426,77 @@ export class MacifyClipboard {
         return row;
     }
 
+    _pasteEntry(entry) {
+        this._selfSetText = entry.text;
+        St.Clipboard.get_default().set_text(
+            St.ClipboardType.CLIPBOARD, entry.text);
+        // Move to top right away (pin kept); the owner-changed capture
+        // that follows will dedupe against this same entry.
+        this._addText(entry.text);
+        const target = this._targetWindow;
+        this.button.menu.close();
+        if (!target)
+            return;
+        // Wait for the menu grab to release and focus to return to the
+        // window, then send the paste shortcut into it — the same
+        // click-to-paste behavior as Clipboard Indicator.
+        if (this._pasteSource)
+            GLib.source_remove(this._pasteSource);
+        this._pasteSource = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 180, () => {
+            this._pasteSource = 0;
+            if (this._destroyed)
+                return GLib.SOURCE_REMOVE;
+            try {
+                target.activate(global.get_current_time());
+            } catch (_e) {
+                return GLib.SOURCE_REMOVE;
+            }
+            GLib.timeout_add(GLib.PRIORITY_DEFAULT, 90, () => {
+                if (!this._destroyed)
+                    this._sendPasteShortcut(target);
+                return GLib.SOURCE_REMOVE;
+            });
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    _sendPasteShortcut(target) {
+        try {
+            const seat = Clutter.get_default_backend().get_default_seat();
+            if (!this._virtualKeyboard) {
+                this._virtualKeyboard = seat.create_virtual_device(
+                    Clutter.InputDeviceType.KEYBOARD_DEVICE);
+            }
+            const device = this._virtualKeyboard;
+            const wmClass = (target.get_wm_class() || '').toLowerCase();
+            const isTerminal = /terminal|console|ptyxis|kitty|alacritty|foot|wezterm|tilix|konsole/.test(wmClass);
+            const base = GLib.get_monotonic_time();
+            let t = base;
+            const press = keyval => {
+                device.notify_keyval(t, keyval, Clutter.KeyState.PRESSED);
+                t += 1000;
+            };
+            const release = keyval => {
+                device.notify_keyval(t, keyval, Clutter.KeyState.RELEASED);
+                t += 1000;
+            };
+            press(Clutter.KEY_Control_L);
+            if (isTerminal)
+                press(Clutter.KEY_Shift_L);
+            press(Clutter.KEY_v);
+            release(Clutter.KEY_v);
+            if (isTerminal)
+                release(Clutter.KEY_Shift_L);
+            release(Clutter.KEY_Control_L);
+        } catch (e) {
+            log(`Macify: could not paste from clipboard: ${e.message}`);
+        }
+    }
+
     destroy() {
         this._destroyed = true;
+        if (this._pasteSource)
+            GLib.source_remove(this._pasteSource);
         this._signals.disconnectAll();
         if (this._saveSource) {
             GLib.source_remove(this._saveSource);

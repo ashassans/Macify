@@ -15,6 +15,7 @@ const EXPORT_KEYS = [
     'clock-on-right', 'clock-format', 'battery-percentage',
     'show-modern-status-icons', 'hide-original-indicators',
     'enable-control-center', 'enable-clipboard', 'clipboard-history-limit',
+    'enable-system-monitor', 'system-monitor-label', 'enable-media-control', 'enable-input-source', 'enable-mac-calendar',
     'spotlight-shortcut', 'spotlight-width', 'blur-radius', 'animation-speed',
     'window-buttons-left', 'hot-corner', 'dark-mode', 'accent-color',
 ];
@@ -32,6 +33,7 @@ const PRESETS = {
         'clock-on-right': true, 'battery-percentage': true,
         'show-modern-status-icons': true, 'hide-original-indicators': true,
         'enable-control-center': true, 'enable-clipboard': true,
+        'enable-media-control': true, 'enable-input-source': true, 'enable-mac-calendar': true, 'enable-system-monitor': true, 'system-monitor-label': 'cpu-ram',
         'blur-radius': 36, 'animation-speed': 100,
         'window-buttons-left': true, 'dark-mode': 'system', 'accent-color': 'blue',
     },
@@ -47,6 +49,7 @@ const PRESETS = {
         'clock-on-right': true, 'battery-percentage': true,
         'show-modern-status-icons': true, 'hide-original-indicators': true,
         'enable-control-center': true, 'enable-clipboard': true,
+        'enable-media-control': true, 'enable-input-source': true, 'enable-mac-calendar': true, 'enable-system-monitor': true, 'system-monitor-label': 'cpu-ram',
         'blur-radius': 28, 'animation-speed': 100,
         'window-buttons-left': true, 'dark-mode': 'system', 'accent-color': 'blue',
     },
@@ -62,6 +65,7 @@ const PRESETS = {
         'clock-on-right': true, 'battery-percentage': false,
         'show-modern-status-icons': true, 'hide-original-indicators': true,
         'enable-control-center': true, 'enable-clipboard': true,
+        'enable-media-control': true, 'enable-input-source': true, 'enable-mac-calendar': true, 'enable-system-monitor': true, 'system-monitor-label': 'cpu-ram',
         'blur-radius': 18, 'animation-speed': 125,
         'window-buttons-left': false, 'dark-mode': 'system', 'accent-color': 'slate',
     },
@@ -277,6 +281,27 @@ export default class MacifyPreferences extends ExtensionPreferences {
             'আসল GNOME/extension icon লুকানো থাকবে (keyboard layout-সহ)। বন্ধ করলে বা Macify disable করলে সব আগের মতো ফিরে আসবে।');
         this._switch(status, 'enable-control-center', 'Control Center',
             'Sound, brightness, Wi-Fi, Bluetooth, Dark Style, Night Light, Focus ও power action এক glass popover-এ।');
+
+        const media = this._group(page, 'Media Control',
+            'TopBar-এ media button; click করলে চলমান গান/ভিডিওর control।');
+        this._switch(media, 'enable-media-control', 'Media Control');
+
+        const input = this._group(page, 'Input Source',
+            'TopBar-এ চলতি keyboard layout (EN/BN); click করে বদলানো যায়।');
+        this._switch(input, 'enable-input-source', 'Input Source');
+
+        const calendar = this._group(page, 'Calendar',
+            'ঘড়িতে left click করলে Mac-style calendar, right click করলে notification panel।');
+        this._switch(calendar, 'enable-mac-calendar', 'Mac Calendar');
+
+        const monitor = this._group(page, 'System Monitor',
+            'TopBar-এ live CPU/RAM button; click করলে CPU graph, Memory, Disk, Network, temperature আর top process-এর ছোট popup।');
+        this._switch(monitor, 'enable-system-monitor', 'System Monitor');
+        this._combo(monitor, 'system-monitor-label', 'Button Label', [
+            ['cpu-ram', 'CPU + RAM %'],
+            ['cpu', 'CPU % only'],
+            ['icon', 'Icon only'],
+        ]);
 
         const clipboard = this._group(page, 'Clipboard (Text Only)',
             'শুধু text save হয় — image বা file কখনোই save হয় না। History থাকে ~/.local/share/macify/clipboard-history.json ফাইলে, শুধু এই PC-তেই।');

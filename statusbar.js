@@ -8,10 +8,13 @@ import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 
 import {MacifyClipboard} from './clipboard.js';
 import {MacifyControlCenter} from './controlcenter.js';
+import {MacifyMediaControl} from './mediacontrol.js';
+import {MacifyInputSource} from './inputsource.js';
+import {MacifySystemMonitor} from './sysmonitor.js';
 import {SignalBag, launchCommand, runCommand} from './utils.js';
 
 // The modern right side of the menu bar: Macify's own clean icon set
-// (Clipboard, Wi-Fi, Bluetooth, Sound, Battery, Control Center,
+// (Clipboard, System Monitor, Wi-Fi, Bluetooth, Sound, Battery,
 // Spotlight search, then the clock at the far right) replacing the
 // cluttered original status/extension icons.
 //
@@ -46,6 +49,9 @@ export class MacifyStatusBar {
         this._rightBox = Main.panel._rightBox;
 
         this._clipboard = new MacifyClipboard(settings, icons);
+        this._systemMonitor = new MacifySystemMonitor(settings, icons);
+        this._media = new MacifyMediaControl(settings, icons);
+        this._input = new MacifyInputSource(settings);
         this._controlCenter = new MacifyControlCenter(
             settings, openPreferences, icons, {
                 onWifi: (on, available) => {
@@ -110,6 +116,9 @@ export class MacifyStatusBar {
         // Desired left-to-right order before the clock.
         this._entries = [
             ['macify-clipboard', this._clipboard.button],
+            ['macify-system-monitor', this._systemMonitor.button],
+            ['macify-media', this._media.button],
+            ['macify-input-source', this._input.button],
             ['macify-wifi', this._wifiButton],
             ['macify-bluetooth', this._bluetoothButton],
             ['macify-sound', this._soundButton],
@@ -208,6 +217,12 @@ export class MacifyStatusBar {
         const modern = this._settings.get_boolean('show-modern-status-icons');
         this._clipboard.button.visible =
             this._settings.get_boolean('enable-clipboard');
+        this._systemMonitor.button.visible =
+            this._settings.get_boolean('enable-system-monitor');
+        this._media.button.visible =
+            this._settings.get_boolean('enable-media-control');
+        this._input.button.visible =
+            this._settings.get_boolean('enable-input-source');
         this._controlCenter.button.visible =
             this._settings.get_boolean('enable-control-center');
         this._wifiButton.visible = modern;
@@ -224,7 +239,10 @@ export class MacifyStatusBar {
                     : '';
         }
         this._clipboard.refresh();
+        this._systemMonitor.refresh();
         this._controlCenter.refresh();
+        this._media.refresh();
+        this._input.refresh();
         this._icons.refresh();
         this._applyAllIndicatorVisibility();
         this.orderRightBox();
@@ -412,7 +430,10 @@ export class MacifyStatusBar {
             GLib.source_remove(this._orderSource);
         this._restoreOriginals();
         this._clipboard.destroy();
+        this._systemMonitor.destroy();
         this._controlCenter.destroy();
+        this._media.destroy();
+        this._input.destroy();
         for (const button of [this._wifiButton, this._bluetoothButton,
             this._soundButton, this._batteryButton, this._searchButton])
             button.destroy();

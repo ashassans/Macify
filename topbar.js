@@ -9,6 +9,7 @@ import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import {MacifyStatusBar} from './statusbar.js';
+import {MacifyCalendar} from './calendarpanel.js';
 import {
     IconFactory, SignalBag, applyBlur, clamp, isDark, launchCommand, launchUri,
 } from './utils.js';
@@ -121,6 +122,9 @@ export class MacifyTopBar {
                 container: this._clockContainer,
                 onRight: settings.get_boolean('clock-on-right'),
             }));
+
+        this._calendar = this._dateMenu
+            ? new MacifyCalendar(settings, this._dateMenu) : null;
 
         this.refresh();
         this._updateAppName();
@@ -239,6 +243,7 @@ export class MacifyTopBar {
         for (const button of this._menuButtons)
             button.visible = showApp && wideEnough;
         this._moveClock();
+        this._calendar?.refresh();
         this._updateClock();
         if (this._statusBar)
             this._statusBar.refresh();
@@ -567,6 +572,7 @@ export class MacifyTopBar {
     }
 
     destroy() {
+        this._calendar?.destroy();
         this._destroyed = true;
         this._signals.disconnectAll();
         if (this._clockSource)

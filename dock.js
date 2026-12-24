@@ -1,4 +1,5 @@
 import Clutter from 'gi://Clutter';
+import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Meta from 'gi://Meta';
 import Shell from 'gi://Shell';
@@ -26,6 +27,8 @@ export class MacifyDock {
         this._tooltipSource = 0;
         this._tooltipItem = null;
         this._launching = new Set();
+        this._drag = null;
+        this._suppressClickUntil = 0;
         this._destroyed = false;
 
         this.actor = new St.Widget({
@@ -176,6 +179,7 @@ export class MacifyDock {
     }
 
     _rebuild() {
+        this._cancelDragWatch();
         this._closeMenu();
         this._hideTooltip();
         this._content.destroy_all_children();
@@ -365,8 +369,19 @@ export class MacifyDock {
             app.get_name(), app.create_icon_texture(iconSize), running);
         item.app = app;
 
-        item.button.connect('clicked', () => this._activateApp(app, item));
+        item.button.connect('clicked', () => {
+            if (this._longPressed)
+                return;
+            if (Date.now() < this._suppressClickUntil)
+                return;
+            this._activateApp(app, item);
+        });
         item.button.connect('button-press-event', (_actor, event) => {
+            if (event.get_button() === 1) {
+                this._longPressed = false;
+                this._beginDragWatch(item, event);
+                this._watchLongPress(app, item);
+            }
             if (event.get_button() === 3) {
                 this._openAppMenu(app, item);
                 return Clutter.EVENT_STOP;
@@ -384,6 +399,264 @@ export class MacifyDock {
         const icon = new St.Icon({icon_name: iconName, icon_size: iconSize});
         const item = this._makeItem(name, icon, false);
         item.button.connect('clicked', action);
+    }
+
+    // Drag to reorder: press an app icon and move it along the Dock.
+    // A blue insertion line shows where it will land. Favorites keep
+    // their new order permanently (stored in GNOME's favorite-apps);
+    // dragging a running app left of the separator pins it there.
+    _beginDragWatch(item, event) {
+        this._cancelDragWatch();
+        const [startX, startY] = event.get_coords();
+        const drag = {
+            item,
+            startX,
+            startY,
+            active: false,
+            clone: null,
+            indicator: null,
+            targetIndex: null,
+            handlerId: 0,
+        };
+        this._drag = drag;
+        drag.handlerId = global.stage.connect('captured-event',
+            (_stage, stageEvent) => {
+                const type = stageEvent.type();
+                if (type === Clutter.EventType.MOTION)
+                    return this._dragMotion(stageEvent);
+                if (type === Clutter.EventType.BUTTON_RELEASE)
+                    return this._endDrag(stageEvent);
+                return Clutter.EVENT_PROPAGATE;
+            });
+    }
+
+    // Holding an app icon shows thumbnails of all its windows. The timer
+    // lives on the drag watch, so release or dragging cancels it.
+    _watchLongPress(app, item) {
+        const drag = this._drag;
+        drag.longPress = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 450, () => {
+            drag.longPress = 0;
+            const windows = app.get_windows().filter(w => !w.is_skip_taskbar());
+            if (windows.length < 2)
+                return GLib.SOURCE_REMOVE;
+            this._longPressed = true;
+            this._cancelDragWatch();
+            this._hideTooltip();
+            this._resetMagnification();
+            this._openWindowPreviews(windows, item);
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    _openWindowPreviews(windows, item) {
+        this._closeMenu();
+        const position = this._settings.get_string('dock-position');
+        const side = position === 'left'
+            ? St.Side.LEFT
+            : position === 'right' ? St.Side.RIGHT : St.Side.BOTTOM;
+        this._menu = new PopupMenu.PopupMenu(item.button, 0.5, side);
+        this._menu.actor.add_style_class_name('macify-menu');
+        Main.uiGroup.add_child(this._menu.actor);
+        this._menuManager.addMenu(this._menu);
+
+        const holder = new PopupMenu.PopupBaseMenuItem({reactive: false, can_focus: false});
+        const column = new St.BoxLayout({
+            orientation: Clutter.Orientation.VERTICAL,
+            style_class: 'macify-previews',
+        });
+        const monitor = Main.layoutManager.primaryMonitor;
+        const perRow = Math.max(1, Math.min(4, Math.floor((monitor.width - 100) / 220)));
+        let row = null;
+        windows.forEach((window, index) => {
+            const source = window.get_compositor_private();
+            if (!source)
+                return;
+            if (!row || index % perRow === 0) {
+                row = new St.BoxLayout({style_class: 'macify-previews'});
+                column.add_child(row);
+            }
+            const scale = Math.min(1, 180 / source.width, 120 / source.height);
+            const card = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL});
+            const frame = new St.Bin({width: 180, height: 120});
+            frame.set_child(new Clutter.Clone({
+                source,
+                width: Math.round(source.width * scale),
+                height: Math.round(source.height * scale),
+                x_align: Clutter.ActorAlign.CENTER,
+                y_align: Clutter.ActorAlign.CENTER,
+            }));
+            const title = new St.Label({
+                text: window.get_title() ?? '',
+                style_class: 'macify-preview-title',
+                width: 180,
+            });
+            title.clutter_text.ellipsize = 3; // Pango.EllipsizeMode.END
+            card.add_child(frame);
+            card.add_child(title);
+            const button = new St.Button({
+                style_class: 'macify-preview',
+                can_focus: true,
+                child: card,
+            });
+            button.connect('clicked', () => {
+                this._menu.close();
+                Main.activateWindow(window);
+            });
+            row.add_child(button);
+        });
+        holder.add_child(column);
+        this._menu.addMenuItem(holder);
+        this._menu.open();
+        this._updateVisibility();
+    }
+
+    _cancelDragWatch() {
+        const drag = this._drag;
+        if (!drag)
+            return;
+        if (drag.longPress) {
+            GLib.source_remove(drag.longPress);
+            drag.longPress = 0;
+        }
+        if (drag.handlerId)
+            global.stage.disconnect(drag.handlerId);
+        if (drag.clone)
+            drag.clone.destroy();
+        if (drag.indicator)
+            drag.indicator.destroy();
+        if (drag.item.button.get_parent())
+            drag.item.button.opacity = 255;
+        this._drag = null;
+    }
+
+    _dragMotion(event) {
+        const drag = this._drag;
+        if (!drag)
+            return Clutter.EVENT_PROPAGATE;
+        const [x, y] = event.get_coords();
+        if (!drag.active) {
+            if (Math.hypot(x - drag.startX, y - drag.startY) < 7)
+                return Clutter.EVENT_PROPAGATE;
+            drag.active = true;
+            if (drag.longPress) {
+                GLib.source_remove(drag.longPress);
+                drag.longPress = 0;
+            }
+            this._hideTooltip();
+            this._closeMenu();
+            this._resetMagnification();
+            const iconSize = this._iconSize();
+            drag.clone = drag.item.app.create_icon_texture(iconSize);
+            drag.clone.opacity = 235;
+            Main.uiGroup.add_child(drag.clone);
+            drag.indicator = new St.Widget({
+                style_class: 'macify-dock-drop-indicator',
+                reactive: false,
+            });
+            Main.uiGroup.add_child(drag.indicator);
+            drag.item.button.opacity = 110;
+        }
+        const iconSize = this._iconSize();
+        drag.clone.set_position(
+            Math.round(x - iconSize / 2), Math.round(y - iconSize / 2));
+        drag.targetIndex = this._dropTargetIndex(x, y);
+        this._positionDropIndicator(drag.targetIndex);
+        return Clutter.EVENT_STOP;
+    }
+
+    _appItems() {
+        return this._items.filter(item => item.app);
+    }
+
+    _dropTargetIndex(pointerX, pointerY) {
+        const vertical = this._settings.get_string('dock-position') !== 'bottom';
+        let index = 0;
+        for (const item of this._appItems()) {
+            const [x, y] = item.button.get_transformed_position();
+            const center = vertical
+                ? y + item.button.height / 2
+                : x + item.button.width / 2;
+            if ((vertical ? pointerY : pointerX) > center)
+                index++;
+        }
+        return index;
+    }
+
+    _positionDropIndicator(index) {
+        const drag = this._drag;
+        if (!drag || !drag.indicator)
+            return;
+        const appItems = this._appItems();
+        if (appItems.length === 0)
+            return;
+        const vertical = this._settings.get_string('dock-position') !== 'bottom';
+        const iconSize = this._iconSize();
+        const clamped = clamp(index, 0, appItems.length);
+        let x;
+        let y;
+        if (clamped < appItems.length) {
+            [x, y] = appItems[clamped].button.get_transformed_position();
+            if (vertical)
+                y -= 3;
+            else
+                x -= 3;
+        } else {
+            const last = appItems[appItems.length - 1].button;
+            [x, y] = last.get_transformed_position();
+            if (vertical)
+                y += last.height;
+            else
+                x += last.width;
+        }
+        if (vertical) {
+            drag.indicator.set_size(iconSize, 3);
+            drag.indicator.set_position(
+                Math.round(this._baseX + (this._dockWidth - iconSize) / 2),
+                Math.round(y));
+        } else {
+            drag.indicator.set_size(3, iconSize);
+            drag.indicator.set_position(
+                Math.round(x),
+                Math.round(this._baseY + (this._dockHeight - iconSize) / 2));
+        }
+    }
+
+    _endDrag(_event) {
+        const drag = this._drag;
+        if (!drag)
+            return Clutter.EVENT_PROPAGATE;
+        const {item, active, targetIndex} = drag;
+        this._cancelDragWatch();
+        if (!active)
+            return Clutter.EVENT_PROPAGATE;
+        // The release must not also count as a click on the app.
+        this._suppressClickUntil = Date.now() + 400;
+        if (targetIndex !== null)
+            this._reorderDragged(item.app, targetIndex);
+        this._resetMagnification();
+        return Clutter.EVENT_STOP;
+    }
+
+    _reorderDragged(app, targetIndex) {
+        const appId = app.get_id();
+        const shellSettings = new Gio.Settings({schema_id: 'org.gnome.shell'});
+        const favoriteIds = shellSettings.get_strv('favorite-apps');
+        const oldIndex = favoriteIds.indexOf(appId);
+        if (oldIndex >= 0) {
+            let newIndex = clamp(targetIndex, 0, favoriteIds.length);
+            if (newIndex > oldIndex)
+                newIndex--;
+            if (newIndex === oldIndex)
+                return;
+            favoriteIds.splice(oldIndex, 1);
+            favoriteIds.splice(newIndex, 0, appId);
+            shellSettings.set_strv('favorite-apps', favoriteIds);
+        } else if (targetIndex <= favoriteIds.length) {
+            // Running app dropped among the favorites: pin it there.
+            favoriteIds.splice(clamp(targetIndex, 0, favoriteIds.length), 0, appId);
+            shellSettings.set_strv('favorite-apps', favoriteIds);
+        }
+        // Dropped back among the running apps: stays temporary, as before.
     }
 
     _activateApp(app, item) {
@@ -468,6 +741,8 @@ export class MacifyDock {
     }
 
     _magnify(event) {
+        if (this._drag && this._drag.active)
+            return;
         const maxScale = this._settings.get_int('dock-magnification') / 100;
         if (maxScale <= 1.01)
             return;
@@ -664,6 +939,7 @@ export class MacifyDock {
 
     destroy() {
         this._destroyed = true;
+        this._cancelDragWatch();
         this._signals.disconnectAll();
         if (this._rebuildSource)
             GLib.source_remove(this._rebuildSource);

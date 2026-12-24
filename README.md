@@ -1,8 +1,8 @@
 # Macify
 
-A macOS-style GNOME Shell extension: floating Dock, slim menu bar, Spotlight search, Control Center, and a built-in text-only clipboard history — all in one extension.
+A macOS-style GNOME Shell extension: floating Dock, slim menu bar, Spotlight search, Control Center, media control, calendar, system monitor, and a built-in text-only clipboard history — all in one extension.
 
-**Current version:** 1.4.3 (metadata version 11)
+**Current version:** 1.4.9 (metadata version 17)
 **Supported shell:** GNOME Shell 48
 
 > Macify একটাই extension-এ Mac-এর মতো Dock, TopBar/menu bar, Spotlight, Control Center আর text-only clipboard দেয়। Settings-এর অনেক জায়গায় বাংলা ব্যাখ্যাও আছে।
@@ -13,13 +13,17 @@ A macOS-style GNOME Shell extension: floating Dock, slim menu bar, Spotlight sea
 - Floating frosted-glass Dock (bottom, left, or right) with smooth magnification and lift on hover
 - Favorite and running apps, running indicators, Downloads, Trash, and Applications
 - Autohide and intellihide, right-click menus, scroll to switch workspaces, middle-click for a new window
+- Drag icons to reorder them permanently; drag a running app left of the separator to pin it there
+- Long-press an app with several windows to see window previews and jump to one
 - Adjustable icon size, magnification, padding, icon spacing, corner radius, screen margin, and background opacity — down to an almost invisible glass at opacity 0
 - The Dock resizes itself when settings or items change and shrinks icons to fit the screen instead of overflowing
 
 ### Menu bar (TopBar)
 - Slim translucent menu bar with a logo menu, the active app name in bold, and File / Edit / View / Go / Window / Help menus
 - Menu items perform real actions: new window/tab, close, quit, cut/copy/paste and other edit shortcuts sent to the focused app, full screen, zoom, common places (Home, Downloads, Documents…), and the active app's window list
-- Modern bundled status icons (clipboard, Wi-Fi, Bluetooth, sound, battery, Control Center, search) with the date and time at the far right in Mac format, e.g. `Wed Dec 23  4:39 PM`
+- Modern bundled status icons (clipboard, system monitor, media, input source, Wi-Fi, Bluetooth, sound, battery, Control Center, search) with the date and time at the far right in Mac format, e.g. `Wed Dec 23  4:39 PM`
+- Clicking the clock opens a Mac-style calendar with live time and a month view; right-click opens GNOME notifications
+- The input source indicator shows the current keyboard layout and switches it on click
 - Original GNOME/extension indicators can be hidden reversibly; disabling Macify or turning the setting off restores them
 
 ### Control Center
@@ -28,13 +32,17 @@ A macOS-style GNOME Shell extension: floating Dock, slim menu bar, Spotlight sea
 - Lock, Sleep, Restart, Shut Down, Log Out, plus System Settings and Macify Settings shortcuts
 - Controls that are unavailable on the machine are hidden or disabled rather than shown as dead buttons
 
+### Media control and System Monitor
+- A media button with cover art, track title, seek bar and previous/play/next controls; multiple players can be switched from the popup
+- A System Monitor button with a live CPU/RAM label and a popup showing a CPU/RAM graph, memory, disk, network rates, temperature (when a sensor exists), uptime and the top processes, read directly from `/proc` and `/sys`
+
 ### Spotlight
 - `Super + Space` opens app, file, settings, and action search with a built-in calculator
 - Arrow keys and Enter work as expected; the shortcut can be changed in Macify Settings
 
 ### Clipboard (text only)
-- Searchable history of copied **text** (50 items by default, configurable), with pin, per-item delete, Clear All, and Pause/Resume
-- Clicking an item copies it back to the clipboard
+- Searchable history of copied **text** (50 items by default, configurable), with pin, per-item delete, Clear, and Pause/Resume; pinned items survive Clear
+- Clicking an item pastes it straight into the previously focused window (Ctrl+Shift+V in terminals), like Clipboard Indicator
 - **Images and files are never saved** — only plain text is read
 - History is stored locally at `~/.local/share/macify/clipboard-history.json` and never leaves your computer; it can be cleared from the popover or from Settings
 

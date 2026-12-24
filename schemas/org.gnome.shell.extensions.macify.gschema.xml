@@ -38,6 +38,11 @@
     <key name="clipboard-history-limit" type="i"><default>50</default><range min="10" max="200"/><summary>Maximum unpinned clipboard history items</summary></key>
     <key name="clipboard-paused" type="b"><default>false</default><summary>Pause clipboard recording</summary></key>
     <key name="clipboard-clear-request" type="i"><default>0</default><summary>Internal: bumped by preferences to clear clipboard history</summary></key>
+    <key name="enable-media-control" type="b"><default>true</default><summary>Show Media Control button in the top bar</summary></key>
+    <key name="enable-input-source" type="b"><default>true</default><summary>Show keyboard input source button in the top bar</summary></key>
+    <key name="enable-mac-calendar" type="b"><default>true</default><summary>Open the Macify calendar from the top bar clock</summary></key>
+    <key name="enable-system-monitor" type="b"><default>true</default><summary>Show System Monitor button with live popup</summary></key>
+    <key name="system-monitor-label" type="s"><default>'cpu-ram'</default><summary>System Monitor button label: cpu-ram, cpu or icon</summary></key>
 
     <key name="spotlight-shortcut" type="as">
       <default><![CDATA[['<Super>space']]]></default>
