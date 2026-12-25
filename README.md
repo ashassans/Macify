@@ -57,7 +57,7 @@ A macOS-style GNOME Shell extension: floating Dock, slim menu bar, Spotlight sea
 ### From a release zip
 
 ```bash
-gnome-extensions install --force ~/Downloads/macify@hassan.shell-extension.zip
+gnome-extensions install --force ~/Downloads/Macify.zip
 ```
 
 On Wayland, log out and back in, then enable it:
@@ -87,8 +87,8 @@ To build an installable zip yourself from a checkout:
 
 ```bash
 cd Macify
-zip -r macify@hassan.shell-extension.zip . -x '.git/*' '*.zip'
-gnome-extensions install --force macify@hassan.shell-extension.zip
+zip -r Macify.zip . -x '.git/*' '*.zip'
+gnome-extensions install --force Macify.zip
 ```
 
 ## Notes and conflicts
