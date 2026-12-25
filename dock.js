@@ -305,15 +305,14 @@ export class MacifyDock {
             x_align: Clutter.ActorAlign.CENTER,
         });
         iconActor.set_pivot_point(0.5, 0.5);
-        const dot = new St.Widget({
-            style_class: 'macify-dock-dot',
-            width: 4,
+        const dots = new St.BoxLayout({
+            style_class: 'macify-dock-dots',
             height: 4,
-            opacity: running ? 230 : 0,
             x_align: Clutter.ActorAlign.CENTER,
         });
         box.add_child(iconBin);
-        box.add_child(dot);
+        box.add_child(dots);
+        this._setDots(dots, running ? 1 : 0);
 
         const button = new St.Button({
             style_class: 'macify-dock-item',
@@ -325,7 +324,7 @@ export class MacifyDock {
             can_focus: true,
             clip_to_allocation: false,
         });
-        const item = {name, button, icon: iconActor, app: null};
+        const item = {name, button, icon: iconActor, dots, app: null};
         button.connect('notify::hover', () => {
             if (button.hover)
                 this._queueTooltip(item);
@@ -362,12 +361,35 @@ export class MacifyDock {
         return item;
     }
 
+    _setDots(dots, count) {
+        dots.destroy_all_children();
+        // At most five, so the row stays within the icon width.
+        for (let i = 0; i < Math.min(count, 5); i++) {
+            dots.add_child(new St.Widget({
+                style_class: 'macify-dock-dot',
+                width: 4,
+                height: 4,
+                opacity: 230,
+            }));
+        }
+    }
+
     _addAppItem(app) {
         const iconSize = this._iconSize();
         const running = app.get_state() !== Shell.AppState.STOPPED;
         const item = this._makeItem(
             app.get_name(), app.create_icon_texture(iconSize), running);
         item.app = app;
+
+        // One dot per open window, updated as windows open and close.
+        const updateDots = () => {
+            const count = app.get_windows().filter(w => !w.is_skip_taskbar()).length;
+            this._setDots(item.dots,
+                app.get_state() !== Shell.AppState.STOPPED ? Math.max(1, count) : 0);
+        };
+        const windowsId = app.connect('windows-changed', updateDots);
+        item.button.connect('destroy', () => app.disconnect(windowsId));
+        updateDots();
 
         item.button.connect('clicked', () => {
             if (this._longPressed)

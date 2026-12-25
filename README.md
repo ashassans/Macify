@@ -2,7 +2,7 @@
 
 A macOS-style GNOME Shell extension: floating Dock, slim menu bar, Spotlight search, Control Center, media control, calendar, system monitor, and a built-in text-only clipboard history — all in one extension.
 
-**Current version:** 1.4.9 (metadata version 17)
+**Current version:** 1.1 (metadata version 18)
 **Supported shell:** GNOME Shell 48
 
 > Macify একটাই extension-এ Mac-এর মতো Dock, TopBar/menu bar, Spotlight, Control Center আর text-only clipboard দেয়। Settings-এর অনেক জায়গায় বাংলা ব্যাখ্যাও আছে।
@@ -14,7 +14,8 @@ A macOS-style GNOME Shell extension: floating Dock, slim menu bar, Spotlight sea
 - Favorite and running apps, running indicators, Downloads, Trash, and Applications
 - Autohide and intellihide, right-click menus, scroll to switch workspaces, middle-click for a new window
 - Drag icons to reorder them permanently; drag a running app left of the separator to pin it there
-- Long-press an app with several windows to see window previews and jump to one
+- One dot under the icon for each open window (up to five), so multi-window apps are easy to spot
+- Press and hold an app icon for about a second to see previews of all its open windows and jump to one
 - Adjustable icon size, magnification, padding, icon spacing, corner radius, screen margin, and background opacity — down to an almost invisible glass at opacity 0
 - The Dock resizes itself when settings or items change and shrinks icons to fit the screen instead of overflowing
 

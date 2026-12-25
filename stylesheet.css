@@ -930,3 +930,5 @@
 .macify-preview { padding: 8px; border-radius: 10px; }
 .macify-preview:hover, .macify-preview:focus { background-color: rgba(128,128,128,0.28); }
 .macify-preview-title { font-size: 11px; padding-top: 6px; text-align: center; }
+
+.macify-dock-dots { spacing: 3px; }
